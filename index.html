@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#080d14">
+  <title>ORBITAL: DEEP SPACE</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="game">
+    <canvas id="view" aria-label="3D game view"></canvas>
+
+    <section id="title-screen" class="overlay">
+      <div class="title-panel">
+        <div class="eyebrow">DEEP SPACE EXPLORATION PROGRAM / 01</div>
+        <h1>ORBITAL<span>:</span><br>DEEP SPACE</h1>
+        <p class="subtitle">A LONG-RANGE EXPEDITION BEGINS HERE.</p>
+        <div class="menu-actions">
+          <button id="start-btn" class="primary">ENTER HANGAR</button>
+          <button id="continue-btn">CONTINUE</button>
+          <button id="training-btn">FLIGHT TRAINING</button>
+        </div>
+        <div class="title-foot"><span>MISSION CONTROL · EARTH</span><span>BUILD 0.1.0</span></div>
+      </div>
+    </section>
+
+    <section id="briefing" class="panel hidden">
+      <div class="eyebrow">MISSION CONTROL / FLIGHT DECK</div>
+      <h2 id="brief-title">SYSTEM INITIALIZATION</h2>
+      <p id="brief-text">우주선에 접근해 탑승한 뒤 발사 절차를 시작하세요.</p>
+      <button id="brief-close" class="primary">확인</button>
+    </section>
+
+    <header id="topbar" class="hud hidden">
+      <div class="brand">ORBITAL <span>/ DEEP SPACE</span></div>
+      <div id="phase-label">HANGAR</div>
+      <div id="save-state">LOCAL SAVE READY</div>
+    </header>
+
+    <aside id="left-hud" class="hud hidden">
+      <div class="hud-title">FLIGHT TELEMETRY</div>
+      <div class="metric"><span>MODE</span><b id="mode-value">ON FOOT</b></div>
+      <div class="metric"><span>SPEED</span><b id="speed-value">0.0 m/s</b></div>
+      <div class="metric"><span>ALTITUDE</span><b id="alt-value">0 m</b></div>
+      <div class="metric"><span>FUEL</span><b id="fuel-value">100%</b></div>
+      <div class="metric"><span>HULL</span><b id="hull-value">100%</b></div>
+      <div class="metric"><span>OXYGEN</span><b id="oxygen-value">100%</b></div>
+      <div class="hud-divider"></div>
+      <div class="hud-title">OBJECTIVE</div>
+      <p id="objective">우주선으로 이동하세요.</p>
+    </aside>
+
+    <aside id="right-hud" class="hud hidden">
+      <div class="hud-title">SYSTEMS</div>
+      <div class="system-row"><i id="power-light"></i> MAIN POWER <b id="power-state">OFF</b></div>
+      <div class="system-row"><i id="engine-light"></i> ENGINE <b id="engine-state">STANDBY</b></div>
+      <div class="system-row"><i id="nav-light"></i> NAVIGATION <b id="nav-state">OFF</b></div>
+      <div class="system-row"><i id="life-light"></i> LIFE SUPPORT <b id="life-state">OFF</b></div>
+      <div class="hud-divider"></div>
+      <div class="hud-title">DESTINATION</div>
+      <b id="destination">EARTH ORBIT</b>
+      <p id="distance">Awaiting flight plan</p>
+    </aside>
+
+    <div id="interaction" class="interaction hidden"><kbd>E</kbd><span id="interaction-text">INTERACT</span></div>
+    <div id="crosshair" class="hidden">+</div>
+
+    <section id="cockpit-panel" class="panel hidden">
+      <div class="panel-head"><div><div class="eyebrow">FLIGHT COMPUTER / CHECKLIST</div><h2>PRE-LAUNCH SEQUENCE</h2></div><button id="cockpit-exit" class="quiet">일어나기 [E]</button></div>
+      <div class="check-grid">
+        <button data-check="power">01 · MAIN POWER <b>OFF</b></button>
+        <button data-check="oxygen">02 · OXYGEN SUPPLY <b>OFF</b></button>
+        <button data-check="fuel">03 · FUEL PRESSURE <b>CHECK</b></button>
+        <button data-check="electrical">04 · ELECTRICAL <b>OFF</b></button>
+        <button data-check="navigation">05 · NAVIGATION <b>OFF</b></button>
+        <button data-check="comms">06 · COMMUNICATION <b>OFF</b></button>
+        <button data-check="engine">07 · ENGINE PREHEAT <b>OFF</b></button>
+        <button data-check="gear">08 · LANDING GEAR <b>DOWN</b></button>
+        <button data-check="emergency">09 · EMERGENCY SYSTEM <b>OFF</b></button>
+      </div>
+      <div class="cockpit-bottom"><span id="check-progress">0 / 9 SYSTEMS VERIFIED</span><button id="launch-btn" class="primary" disabled>REQUEST LAUNCH CLEARANCE</button></div>
+    </section>
+
+    <section id="nav-panel" class="panel hidden">
+      <div class="eyebrow">FLIGHT COMPUTER / NAVIGATION</div>
+      <h2>SELECT DESTINATION</h2>
+      <div class="planet-options">
+        <button data-planet="Moon"><b>MOON</b><small>Rocky satellite · Low gravity</small></button>
+        <button data-planet="Mars"><b>MARS</b><small>Red desert · Thin atmosphere</small></button>
+        <button data-planet="Europa"><b>EUROPA</b><small>Ice crust · Subsurface ocean</small></button>
+        <button data-planet="Titan"><b>TITAN</b><small>Hydrocarbon lakes · Haze</small></button>
+        <button data-planet="Kepler-186f"><b>KEPLER-186F</b><small>Unknown biosphere · Restricted</small></button>
+      </div>
+      <button id="nav-close" class="quiet">CLOSE</button>
+    </section>
+
+    <section id="surface-panel" class="panel hidden">
+      <div class="eyebrow">EXTRAVEHICULAR ACTIVITY / FIELD LOG</div>
+      <h2>PLANETARY SURVEY</h2>
+      <p id="surface-description">표면 탐사를 시작합니다.</p>
+      <div class="resource-line"><span>COLLECTED SAMPLES</span><b id="sample-count">0 / 3</b></div>
+      <button id="scan-btn" class="primary">SCAN NEARBY GEOLOGY [E]</button>
+      <button id="return-ship-btn">RETURN TO SHIP</button>
+    </section>
+
+    <section id="combat-panel" class="panel hidden">
+      <div class="eyebrow">THREAT DETECTED / CONTACT</div>
+      <h2>HOSTILE LIFEFORM</h2>
+      <div class="bar-label"><span>PLAYER VITALS</span><b id="player-health-label">100%</b></div><div class="bar"><i id="player-health-bar"></i></div>
+      <div class="bar-label"><span>HOSTILE INTEGRITY</span><b id="enemy-health-label">100%</b></div><div class="bar enemy"><i id="enemy-health-bar"></i></div>
+      <p id="combat-message">위협이 접근 중입니다. 마우스 왼쪽 버튼으로 발사하세요.</p>
+      <button id="combat-close">전투 종료</button>
+    </section>
+
+    <div id="toast" class="toast hidden"></div>
+    <div id="reticle" class="hidden"></div>
+    <div id="pause-screen" class="overlay hidden">
+      <div class="title-panel compact"><div class="eyebrow">MISSION INTERRUPTED</div><h2>PAUSED</h2><button id="resume-btn" class="primary">RESUME</button><button id="save-btn">SAVE GAME</button><button id="main-menu-btn">MAIN MENU</button></div>
+    </div>
+    <div id="launch-count" class="launch-count hidden">T - <b>10</b></div>
+    <footer id="controls" class="hud hidden">WASD 이동 · 마우스 시점 · E 상호작용 · C 카메라 · ESC 일시정지</footer>
+  </div>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
